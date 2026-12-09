@@ -55,6 +55,7 @@ Fungsi yang digunakan untuk menghapus data duplikat:
 ```excel
 =COUNTIF($A$2:A2;A2)
 ```
+![Duplicate](https://github.com/AMW732/PORTOFOLIO/blob/813810d1592f1363596a42f282d685afde1699c5/File/Documentation/Duplicate.png)
 
 ## **Identifikasi dan Penanganan Nilai yang Hilang**
 - Pelanggan dengan nol pesanan dan nol pengeluaran: Dipertahankan sebagai catatan yang sah
