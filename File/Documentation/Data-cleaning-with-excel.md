@@ -60,3 +60,20 @@ Fungsi yang digunakan untuk menghapus data duplikat:
 - Pelanggan dengan nol pesanan dan nol pengeluaran: Dipertahankan sebagai catatan yang sah
 - Pelanggan dengan total pesanan yang ada namun nilai total pengeluarannya tidak tersedia atau total pesanan tidak ada namun nilai total pengeluarannya ada: Ditandai dengan Need Review untuk pemeriksaan lebih lanjut
 - Email kosong dipertahankan karena beberapa data dapat digunakan untuk analisis dan media untuk menyalurkan informasi ke pelanggan dapat dilakukan melalui nomor handphone sebagai gantinya
+
+# 3. **Data Bersih**
+Hasil:
+- Informasi pelanggan yang sebelumnya tidak konsisten telah diseragamkan ke dalam format yang konsisten.
+- Nilai yang hilang dan data ganda telah diidentifikasi serta ditangani.
+- Tersedianya kumpulan data yang bersih dan siap untuk dianalisis lebih lanjut.
+
+| Keterangan                       | Jumlah |
+| -------------------------------- | ------ |
+| Total baris sebelum cleaning     | 1.000  |
+| Baris duplikat                   | 40     |
+| Baris dihapus                    | 40     |
+| Total baris setelah cleaning     | 960    |
+
+![cleaned_data](https://github.com/AMW732/PORTOFOLIO/blob/b7169bf05a46f06b29c21cc043a949c59c7137d8/File/Documentation/cleaned_data.png)
+
+# **4. File Dataset dan Cleaned Data**
