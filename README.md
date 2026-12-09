@@ -20,4 +20,4 @@ Fungsi: TRIM, CLEAN, PROPER, UPPER, LOWER, LEFT, RIGHT, MID, LEN, SUBSTITUTE, VA
 - Nilai yang hilang dan data ganda telah diidentifikasi serta ditangani.
 - Tersedianya kumpulan data yang bersih dan siap untuk dianalisis lebih lanjut.
 
-[Complete Documentation](File/Documentation/Data-cleaning-with-excel](https://github.com/AMW732/PORTOFOLIO/blob/0aaff7a3f547072a7df66d8bf565e1a6115c9ff6/File/Documentation/Data-cleaning-with-excel.md)
+[Complete Documentation](https://github.com/AMW732/PORTOFOLIO/blob/0aaff7a3f547072a7df66d8bf565e1a6115c9ff6/File/Documentation/Data-cleaning-with-excel.md)
