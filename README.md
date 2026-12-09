@@ -1,5 +1,5 @@
 # PORTOFOLIO
-#### **Technical Skills : SQL, Spreadsheet**
+#### **Technical Skills : SQL, Excel**
 
 ## Project
 ### Pembersihan Data Pelanggan: Meningkatkan Kualitas Data melalui Microsoft Excel
