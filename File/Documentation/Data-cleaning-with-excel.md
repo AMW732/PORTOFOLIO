@@ -77,3 +77,4 @@ Hasil:
 ![cleaned_data](https://github.com/AMW732/PORTOFOLIO/blob/b7169bf05a46f06b29c21cc043a949c59c7137d8/File/Documentation/cleaned_data.png)
 
 # **4. File Dataset dan Cleaned Data**
+[Download Cleaned Dataset](File/Documentation/data_cleaning.xlsx)
