@@ -80,6 +80,24 @@ union all select 'created_date' as tabel, length (created_date) as panjang, coun
 from leads
 group by length (created_date);
 ```
+### Uji Nilai yang tidak Cocok
+```sql
+select 'ad_spend.campaign_id->campaigns' as hubungan,
+sum (case when not exists (select 1 from campaigns c where c.campaign_id = ad.campaign_id) then 1 else 0 end) as tidak_cocok
+from ad_spend ad
+
+union all select 'conversions.campaign_id->campaigns',
+sum (case when not exists (select 1 from campaigns c where c.campaign_id = cv.campaign_id) then 1 else 0 end)
+from conversions cv
+
+union all select 'leads.campaign_id->campaigns',
+sum (case when not exists (select 1 from campaigns c where c.campaign_id = l.campaign_id) then 1 else 0 end) 
+from leads l
+
+union all select 'conversions.lead_id->leads',
+sum (case when not exists (select 1 from leads l where l.lead_id = cv.lead_id) then 1 else 0 end)
+from conversions cv;
+```
 
 ### Pemeriksaan Validitas Data
 Nilai biaya iklan tidak boleh negatif
