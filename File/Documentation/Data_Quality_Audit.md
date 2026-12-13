@@ -2,6 +2,7 @@
 Tahap ini bertujuan memahami karakteristik awal dataset sebelum memeriksa kualitasnya
 ### Menentukan Tabel dan Kolom yang Digunakan
 - ad_spend (campaign_id, spend_idr, conversions, spend_date)
+- campaigns (campaign_id, channel, actual_spend_idr)
 - leads (lead_id, campaign_id, acquisition_channel, created_date)
 - conversions (lead_id, campaign_id, revenue_idr, conversion_date)
 
@@ -12,8 +13,7 @@ union all select 'conversions', count(*) from conversions
 union all select 'leads', count(*) from leads
 union all select 'campaigns', count(*) from campaigns;
 ```
-### Pemeriksaan missing values
-Missing values adalah nilai yang kosong atau tidak tersedia pada suatu kolom. Dalam SQLite, nilai kosong dapat berupa NULL atau teks kosong ''
+### Pemeriksaan missing values (NULL atau teks kosong '')
 ```sql
 select count (*) as jumlah_baris,
 sum (case when campaign_id is null or trim(campaign_id) = '' then 1 end) as campaign_id_kosong,
@@ -21,6 +21,12 @@ sum (case when spend_date is null or trim(spend_date) = '' then 1 end) as spend_
 sum (case when conversions is null or trim(conversions) = '' then 1 end) as conversions_kosong,
 sum (case when spend_idr is null or trim(spend_idr) = '' then 1 end) as spend_idr_kosong
 from ad_spend;
+
+select count (*) as jumlah_baris,
+sum (case when campaign_id is null or trim(campaign_id) = '' then 1 end) as campaign_id_kosong,
+sum (case when channel is null or trim(channel) = '' then 1 end) as channel_kosong,
+sum (case when actual_spend_idr is null or trim(actual_spend_idr) = '' then 1 end) as actual_spend_kosong
+from campaigns;
 
 select count (*) as jumlah_baris,
 sum (case when lead_id is null or trim(lead_id) = '' then 1 end) as lead_id_kosong,
@@ -42,6 +48,11 @@ from leads;
 select 'ad_spend' as tabel, spend_id, count (*) as jumlah
 from ad_spend
 group by spend_id
+having count (*) >1
+
+union all select 'campaigns', campaign_id, count (*)
+from campaigns
+group by campaign_id
 having count (*) >1
 
 union all select 'conversions', conv_id, count (*)
@@ -74,7 +85,9 @@ group by length (created_date);
 Nilai biaya iklan tidak boleh negatif
 ```sql
 select 'spend idr' as tabel, sum (case when spend_idr <= 0 then 1 else 0 end) as spend_tidak_wajar
-from ad_spend;
+from ad_spend
+union all select 'actual_spend_idr', sum (case when actual_spend_idr <= 0 then 1 else 0 end) as actual_spend_tidak_wajar
+from campaigns;
 ```
 Click tidak boleh lebih besar daripada impressions
 ```sql
@@ -82,3 +95,27 @@ select *
 from ad_spend
 where clicks > impressions;
 ```
+### Temuan Audit Kualitas Data
+Jumlah baris setiap tabel yaitu sebagai berikut:
+| Nama Tabel | Jumlah Baris |
+|---|---:|
+| ad_spend | 3.000 |
+| conversions | 400 |
+| leads | 2.500 |
+| campaigns | 500 |
+
+Nilai hilang ditemukan pada dua tabel, dengan rincian sebagai berikut:
+| Tabel | Nama Kolom | Total Nilai Hilang | Persentase |
+|---|---|---:|---:|
+| ad_spend | conversions | 313 | ~10 % |
+| leads | acquisition_channel | 510 | ~20 % |
+
+Temuan audit lainya yaitu sebagai berikut:
+| Aspek Kualitas Data | Temuan Audit | Status |
+|---|---|---|
+| Data Duplikat | Tidak ditemukan ID yang terduplikasi pada tabel yang diperiksa. | Lulus |
+| Konsistensi Format Tanggal | Format tanggal pada seluruh tabel yang diperiksa sudah konsisten. | Lulus |
+| Validitas Data | Tidak ditemukan nilai yang melanggar aturan validitas data yang diterapkan. | Lulus |
+
+
+## Baseline per campaign
