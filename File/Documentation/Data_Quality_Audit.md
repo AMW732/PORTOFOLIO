@@ -128,6 +128,14 @@ Nilai hilang ditemukan pada dua tabel, dengan rincian sebagai berikut:
 | ad_spend | conversions | 313 | ~10 % |
 | leads | acquisition_channel | 510 | ~20 % |
 
+Nilai yang tidak cocok
+| Relasi Antartabel | Jumlah Orphan Records |
+|---|---:|
+| `ad_spend.campaign_id` → `campaigns.campaign_id` | 0 |
+| `conversions.campaign_id` → `campaigns.campaign_id` | 0 |
+| `leads.campaign_id` → `campaigns.campaign_id` | 0 |
+| `conversions.lead_id` → `leads.lead_id` | 15 |
+
 Temuan audit lainya yaitu sebagai berikut:
 | Aspek Kualitas Data | Temuan Audit | Status |
 |---|---|---|
