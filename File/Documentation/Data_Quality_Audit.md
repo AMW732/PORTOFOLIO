@@ -144,4 +144,60 @@ Temuan audit lainya yaitu sebagai berikut:
 | Validitas Data | Tidak ditemukan nilai yang melanggar aturan validitas data yang diterapkan. | Lulus |
 
 
-## Baseline per campaign
+## Baseline Nilai ROAD dan CPL dari Data Mentah
+```sql
+select 'ROAS' as metrik, 
+round((select sum (revenue_idr) from conversions) * 1.0 / (select sum(spend_idr) from ad_spend),3) as nilai
+union all select 'CPL', 
+round((select sum (spend_idr) from ad_spend) * 1.0 / (select count (lead_id) from leads),0) as cpl;
+```
+| **ROAS** | **CPL** |
+|---|---|
+| 0,247 | 3.131.850 |
+
+## Perbaikan Data Mentah
+Inkonsistensi penulisan channel
+```sql 
+create table channel_map (
+raw_channel text primary key,
+std_channel text
+);
+
+insert or ignore into channel_map values
+ ('instagram','Instagram'), ('ig','Instagram'),
+  ('facebook','Facebook'),   ('google','Google'),
+  ('youtube','YouTube'),     ('tiktok','TikTok'),
+  ('linkedin','LinkedIn'),   ('email','Email'),
+  ('website','Website');
+  ```
+
+Nilai Null atau Kosong
+```sql
+create view leads_clean as 
+select nullif (lower(trim(lead_id)),'') as lead_id,
+       nullif (lower(trim(campaign_id)),'') as campaign_id,
+       coalesce (m.std_channel,'Unknown') as channel
+from leads l 
+left join channel_map m on lower(trim(l.acquisition_channel)) = m.raw_channel;
+
+create view campaigns_clean as 
+select lower(trim(c.campaign_id)) as campaign_id,
+coalesce (m.std_channel,'Unmapped') as channel
+from campaigns c 
+left join channel_map m on lower(trim(c.channel)) = m.raw_channel;
+
+
+create view ad_spend_clean as 
+select nullif(lower(trim(campaign_id)),'') as campaign_id,
+spend_idr
+from ad_spend where spend_idr > 0;
+```
+
+Orphane
+```sql
+create view conversions_clean as 
+select nullif (lower(trim(c.campaign_id)),'') as campaign_id,
+c.revenue_idr, case when l.lead_id is null then 1 else 0 end as orphane
+from conversions c
+left join leads_clean l on lower(trim(c.lead_id)) = l.lead_id;
+```
