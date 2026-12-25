@@ -201,3 +201,84 @@ c.revenue_idr, case when l.lead_id is null then 1 else 0 end as orphane
 from conversions c
 left join leads_clean l on lower(trim(c.lead_id)) = l.lead_id;
 ```
+## Menghitung Ulang untuk setiap KPI 
+```sql
+select 'rev_mentah' as tabel, sum(revenue_idr) as nilai from conversions
+union all select 'rev_bersih', sum(revenue_idr) from conversions_clean where orphane = 0 and revenue_idr >0;
+     
+ with rev_ok as (
+                 select sum (revenue_idr) as revenue_akhir from conversions_clean where orphane = 0 and revenue_idr >0),
+      spend_ok as (
+                   select sum (spend_idr) as spend_akhir from ad_spend_clean where spend_idr > 0),
+      leads_ok as (
+                   select count (distinct upper(trim(lead_id))) as n from leads where nullif (upper(trim(lead_id)),'') is not null)
+ select 'total_revenue' as KPI, 
+        (select sum(revenue_idr) from conversions) as sebelum,
+        (select (revenue_akhir) from rev_ok) as setelah
+ union all select 'total_spend',
+        (select sum (spend_idr) from ad_spend),
+        (select spend_akhir from spend_ok)
+ union all select 'ROAS', round(1.0 * (select sum (revenue_idr) from conversions) / (select sum (spend_idr) from ad_spend),4),
+                          round(1.0 * (select revenue_akhir from rev_ok) / (select spend_akhir from spend_ok),4)
+ union all select 'CPL',  round(1.0 * (select sum (spend_idr) from ad_spend) / (select count (distinct lead_id) from leads),0),
+                          round(1.0 * (select spend_akhir from spend_ok) / (select n from leads_ok),0);
+ ```
+ Hasil perhitungan ulang yaitu sebagai berikut:
+ | KPI           | Sebelum      | Sesudah     |
+|---------------|-------------:|------------:|
+| Total Revenue | 1,935,943,623 | 1,876,927,720 |
+| Total Spend   | 7,829,625,722 | 7,829,625,722 |
+| ROAS          | 0.2473        | 0.2397        |
+| CPL           | 3,131,850     | 3,131,850     |
+
+## Mengukur Trust Score dari tiap KPI
+Aturan yang dibuat:
+- Trust score = 100 x (1 - %cacat terkait), dikalikan antar cacat.
+- Total Spend   : DQ-01 (channel inkonsisten)
+- Total Revenue : DQ-01, DQ-04 (orphaned conversions)
+- ROAS          : DQ-01, DQ-04
+- CPL           : DQ-01, DQ-03 (channel lead kosong)
+- Status: >=90 Reliable, 70-89 Use with caution, <70 Do not use
+```sql
+with channel_inkonsisten as (
+      select 1.0 * sum (case when c.channel <> m.std_channel or m.std_channel is null then 1 else 0 end) / count (*) as cacat_1
+      from campaigns c 
+      left join channel_map m on lower(trim(c.channel)) = m.raw_channel),
+ channel_lead_kosong as (
+      select 1.0 * sum (case when nullif(trim(acquisition_channel),'') is null then 1 else 0 end) / count (*) as cacat_2
+      from leads),
+ orphaned as (
+      select 1.0 * sum (case when not exists (select 1 from leads l where l.lead_id = c.lead_id) then 1 else 0 end) / count (*) as cacat_3
+      from conversions c)
+ select 'Total_Spend' as KPI, round (100.0 * (1-cacat_1),2) as Trust_Score, case 
+      when 100.0 * (1-cacat_1) >= 90 then 'Reliabel'
+      when 100.0 * (1-cacat_1) >= 70 then 'Use With Caution'
+      else 'Do not use'
+      end as keterangan
+      from channel_inkonsisten
+ union all select 'Total_Revenue', round (100.0 * (1-cacat_1) * (1-cacat_3),2), case 
+     when 100.0 * (1-cacat_1) * (1-cacat_3) >= 90 then 'Reliabel'
+     when 100.0 * (1-cacat_1) * (1-cacat_3) >= 70 then 'Use With Caution'
+     else 'Do not use'
+     end as keterangan
+     from orphaned, channel_inkonsisten
+ union all select 'ROAS', round (100.0 * (1-cacat_1) * (1-cacat_3),2), case 
+     when 100.0 * (1-cacat_1) * (1-cacat_3) >= 90 then 'Reliabel'
+     when 100.0 * (1-cacat_1) * (1-cacat_3) >= 70 then 'Use With Caution'
+     else 'Do not use'
+     end as keterangan
+     from orphaned, channel_inkonsisten
+ union all select 'CPL', round (100.0 * (1-cacat_1) * (1-cacat_2),2), case 
+     when 100.0 * (1-cacat_1) * (1-cacat_2) >= 90 then 'Reliabel'
+     when 100.0 * (1-cacat_1) * (1-cacat_2) >= 70 then 'Use With Caution'
+     else 'Do not use'
+     end as keterangan
+     from channel_lead_kosong, channel_inkonsisten;
+ ```
+Hasil:
+ | KPI           | Trust Score | Keterangan      |
+|---------------|------------:|-----------------|
+| Total Spend   | 83.40       | Use With Caution |
+| Total Revenue | 80.27       | Use With Caution |
+| ROAS          | 80.27       | Use With Caution |
+| CPL           | 66.39       | Do Not Use       |
