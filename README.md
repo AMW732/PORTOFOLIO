@@ -2,7 +2,8 @@
 #### **Technical Skills : SQL, Excel**
 
 ## Project
-### Problem Statement
+### Data Quality Audit: Bongkar Semua Cacat Tracking
+**Problem Statement**
 
 Kreanara melaporkan ROAS dan CPL kepada manajemen sebagai dasar keputusan alokasi budget iklan. Pipeline tracking memiliki empat cacat data sekaligus, sehingga spend, lead, dan revenue tidak bisa dihubungkan secara utuh.
 
