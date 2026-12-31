@@ -163,7 +163,7 @@ Jumlah baris setiap tabel yaitu sebagai berikut:
 | Relasi Antartabel (Orphaned Conversions) | `conversions.lead_id` tidak ada di `leads` | 15 dari 400 | 3,75% |
 
 
-## Baseline Nilai ROAD dan CPL dari Data Mentah
+## Baseline Nilai ROAS dan CPL dari Data Mentah
 ```sql
 select 'ROAS' as metrik, 
 round((select sum (revenue_idr) from conversions) * 1.0 / (select sum(spend_idr) from ad_spend),3) as nilai
