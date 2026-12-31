@@ -15,7 +15,7 @@ Tujuan project:
 - Menghitung ulang KPI dari data yang sudah diperbaiki dan membandingkannya dengan angka awal.
 - Menyusun trust score per KPI.
 
-[Complete Documentation](https://github.com/AMW732/PORTOFOLIO/blob/f0fd620fb42666448e1b8abe9acdae38c8402597/File/Documentation/Data_Quality_Audit.md)
+[Complete Documentation](https://github.com/AMW732/PORTOFOLIO/blob/427f5808e7cd0b047fa2f56e945ce10f7ce14b44/File/Documentation/Data_Quality_Audit.md)
 
 ### Pembersihan Data Pelanggan: Meningkatkan Kualitas Data melalui Microsoft Excel
 
