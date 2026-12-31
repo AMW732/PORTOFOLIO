@@ -2,6 +2,20 @@
 #### **Technical Skills : SQL, Excel**
 
 ## Project
+### Problem Statement
+
+Kreanara melaporkan ROAS dan CPL kepada manajemen sebagai dasar keputusan alokasi budget iklan. Pipeline tracking memiliki empat cacat data sekaligus, sehingga spend, lead, dan revenue tidak bisa dihubungkan secara utuh.
+
+Pertanyaan bisnis: seberapa jauh ROAS dan CPL yang dilaporkan dapat dipercaya sebagai dasar keputusan alokasi budget?
+
+Tujuan project:
+
+- Mendeteksi empat cacat data dan mengukur tingkat keparahannya.
+- Menghitung ulang KPI dari data yang sudah diperbaiki dan membandingkannya dengan angka awal.
+- Menyusun trust score per KPI.
+
+[Complete Documentation]
+
 ### Pembersihan Data Pelanggan: Meningkatkan Kualitas Data melalui Microsoft Excel
 
 Proyek ini berfokus pada pembersihan dan standardisasi kumpulan data pelanggan menggunakan Microsoft Excel untuk meningkatkan kualitas dan konsistensi data. Proses ini menangani berbagai masalah kualitas data yang umum terjadi, seperti nama pelanggan yang tidak konsisten, format nomor telepon yang beragam, entri nama negara bagian yang tidak seragam, nilai yang hilang (*missing values*), data ganda (*duplicate*), serta format tanggal yang tidak konsisten.
