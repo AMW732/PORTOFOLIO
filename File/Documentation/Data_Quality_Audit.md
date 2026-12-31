@@ -1,10 +1,15 @@
+## Dataset
+| Tabel | Kolom yang Digunakan |
+|---|---|
+| ad_spend | campaign_id, spend_idr, conversions, spend_date |
+| campaigns | campaign_id, channel, actual_spend_idr |
+| leads | lead_id, campaign_id, acquisition_channel, created_date |
+| conversions | lead_id, campaign_id, revenue_idr, conversion_date |
+
+Sumber dataset : https://ngulikdata.com/datasets/kreanara 
+
 ## Data Profiling
 Tahap ini bertujuan memahami karakteristik awal dataset sebelum memeriksa kualitasnya
-### Menentukan Tabel dan Kolom yang Digunakan
-- ad_spend (campaign_id, spend_idr, conversions, spend_date)
-- campaigns (campaign_id, channel, actual_spend_idr)
-- leads (lead_id, campaign_id, acquisition_channel, created_date)
-- conversions (lead_id, campaign_id, revenue_idr, conversion_date)
 
 ### Menghitung Jumlah Baris setiap Tabel
 ```sql
@@ -13,6 +18,29 @@ union all select 'conversions', count(*) from conversions
 union all select 'leads', count(*) from leads
 union all select 'campaigns', count(*) from campaigns;
 ```
+### Pemeriksaan Nilai Duplikat
+```sql
+select 'ad_spend' as tabel, spend_id, count (*) as jumlah
+from ad_spend
+group by spend_id
+having count (*) >1
+
+union all select 'campaigns', campaign_id, count (*)
+from campaigns
+group by campaign_id
+having count (*) >1
+
+union all select 'conversions', conv_id, count (*)
+from conversions
+group by conv_id
+having count (*) >1
+
+union all select 'leads', lead_id, count (*)
+from leads
+group by lead_id
+having count (*) >1
+```
+
 ### Pemeriksaan missing values (NULL atau teks kosong '')
 ```sql
 select count (*) as jumlah_baris,
@@ -43,27 +71,22 @@ sum (case when acquisition_channel is null or trim(acquisition_channel) = '' the
 from leads;
 ```
 
-### Pemeriksaan Nilai Duplikat
+### Pemeriksaan Format Channel
 ```sql
-select 'ad_spend' as tabel, spend_id, count (*) as jumlah
-from ad_spend
-group by spend_id
-having count (*) >1
-
-union all select 'campaigns', campaign_id, count (*)
+select 'campaigns.channel' as kolom,
+       count(distinct channel) as nilai_unik_mentah,
+       count(distinct lower(trim(channel))) as nilai_unik_dirapikan
 from campaigns
-group by campaign_id
-having count (*) >1
+union all
+select 'leads.acquisition_channel',
+       count(distinct acquisition_channel),
+       count(distinct lower(trim(acquisition_channel)))
+from leads;
 
-union all select 'conversions', conv_id, count (*)
-from conversions
-group by conv_id
-having count (*) >1
-
-union all select 'leads', lead_id, count (*)
-from leads
-group by lead_id
-having count (*) >1
+select channel, COUNT(*) as n
+from campaigns
+group by channel
+order by lower(trim(channel)), n desc;
 ```
 
 ### Pemeriksaan Format Tanggal
@@ -80,7 +103,7 @@ union all select 'created_date' as tabel, length (created_date) as panjang, coun
 from leads
 group by length (created_date);
 ```
-### Uji Nilai yang tidak Cocok
+### Uji Relasi Antartabel untuk Mencari Nilai yang tidak Cocok
 ```sql
 select 'ad_spend.campaign_id->campaigns' as hubungan,
 sum (case when not exists (select 1 from campaigns c where c.campaign_id = ad.campaign_id) then 1 else 0 end) as tidak_cocok
@@ -113,7 +136,7 @@ select *
 from ad_spend
 where clicks > impressions;
 ```
-### Temuan Audit Kualitas Data
+### Hasil Profiling
 Jumlah baris setiap tabel yaitu sebagai berikut:
 | Nama Tabel | Jumlah Baris |
 |---|---:|
@@ -122,26 +145,22 @@ Jumlah baris setiap tabel yaitu sebagai berikut:
 | leads | 2.500 |
 | campaigns | 500 |
 
-Nilai hilang ditemukan pada dua tabel, dengan rincian sebagai berikut:
-| Tabel | Nama Kolom | Total Nilai Hilang | Persentase |
-|---|---|---:|---:|
-| ad_spend | conversions | 313 | ~10 % |
-| leads | acquisition_channel | 510 | ~20 % |
-
-Nilai yang tidak cocok
-| Relasi Antartabel | Jumlah Orphan Records |
-|---|---:|
-| `ad_spend.campaign_id` → `campaigns.campaign_id` | 0 |
-| `conversions.campaign_id` → `campaigns.campaign_id` | 0 |
-| `leads.campaign_id` → `campaigns.campaign_id` | 0 |
-| `conversions.lead_id` → `leads.lead_id` | 15 |
-
-Temuan audit lainya yaitu sebagai berikut:
 | Aspek Kualitas Data | Temuan Audit | Status |
 |---|---|---|
 | Data Duplikat | Tidak ditemukan ID yang terduplikasi pada tabel yang diperiksa. | Lulus |
+| Missing Value | Ditemukan missing value pada 2 tabel ad_spend.conversions dan leads.acquisition_channel | Cacat |
+| Konsistensi Format Channel | Inkonsisten nama channel di tabel campaigns.channel | Cacat |
 | Konsistensi Format Tanggal | Format tanggal pada seluruh tabel yang diperiksa sudah konsisten. | Lulus |
+| Relasi Antartabel | 15 record tidak cocok pada relasi tabel conversion.lead_id ke Leads | Cacat | |
 | Validitas Data | Tidak ditemukan nilai yang melanggar aturan validitas data yang diterapkan. | Lulus |
+
+### Deteksi 4 Cacat Data
+| Cacat | Lokasi | Baris terdampak | Persentase |
+|---|---|---:|---:|
+| Missing Value (conversions) | `ad_spend.conversions` | 313 dari 3.000 | 10,43% |
+| Missing Value (Channel) | `leads.acquisition_channel` | 510 dari 2.500 | 20,40% |
+| Nama channel Inkonsisten | `campaigns.channel` | 83 dari 500 | 16,60% |
+| Relasi Antartabel (Orphaned Conversions) | `conversions.lead_id` tidak ada di `leads` | 15 dari 400 | 3,75% |
 
 
 ## Baseline Nilai ROAD dan CPL dari Data Mentah
@@ -156,7 +175,15 @@ round((select sum (spend_idr) from ad_spend) * 1.0 / (select count (lead_id) fro
 | 0,247 | 3.131.850 |
 
 ## Perbaikan Data Mentah
-Inkonsistensi penulisan channel
+Untuk Cacat Inkonsistensi Penulisan Channel
+Delapan penulisan ditemukan untuk enam channel. Hal ini karena Instagram ditulis dalam tiga bentuk:
+| Penulisan | Jumlah |
+|---|---:|
+| `Instagram` | 116 |
+| `IG` | 53 |
+| `instagram` | 30 |
+
+maka perbaikanya yaitu:
 ```sql 
 create table channel_map (
 raw_channel text primary key,
@@ -171,7 +198,7 @@ insert or ignore into channel_map values
   ('website','Website');
   ```
 
-Nilai Null atau Kosong
+Untuk Cacat Missing Value (Nilai Null atau Kosong)
 ```sql
 create view leads_clean as 
 select nullif (lower(trim(lead_id)),'') as lead_id,
@@ -193,7 +220,7 @@ spend_idr
 from ad_spend where spend_idr > 0;
 ```
 
-Orphane
+Untuk Cacat Relasi Antartabel (Orphaned Conversions)
 ```sql
 create view conversions_clean as 
 select nullif (lower(trim(c.campaign_id)),'') as campaign_id,
